@@ -8,7 +8,7 @@ use bowlingbox_score::ScoreCalculator;
 use eframe::egui;
 
 use crate::capture;
-use crate::command::{Command, CommandTarget, Route, menu_click_allowed, route};
+use crate::command::{Command, CommandTarget, Route, lock_quit, menu_click_allowed, route};
 use crate::dialogs::{self, Dialog};
 use crate::fixed_step::{self, FixedStep};
 use crate::follow_camera::FollowCamera;
@@ -22,6 +22,8 @@ use crate::{debug_view, hud_text, lane_commands, scene_adapter, settings_store, 
 
 const VERSION: &str = env!("BK_VERSION_FULL");
 
+// Independent switches (debug view, pinned menu, idle, kiosk), not one state.
+#[allow(clippy::struct_excessive_bools)]
 pub struct App {
     lane: Lane<RapierWorld, ScoreCalculator>,
     clock: FixedStep,
@@ -43,6 +45,8 @@ pub struct App {
     save: SavePolicy,
     /// `--capture`: takes the screenshot and closes the window.
     capture: Option<capture::Run>,
+    /// `--kiosk`: no quit key, no Quit menu item, no quit advice in the texts.
+    kiosk: bool,
 }
 
 /// Whether `save` writes the sound settings.
@@ -83,6 +87,7 @@ impl App {
                 SavePolicy::Settings
             },
             capture: None,
+            kiosk: false,
         }
     }
 
@@ -90,6 +95,12 @@ impl App {
     pub fn with_capture(mut self, run: capture::Run) -> Self {
         self.capture = Some(run);
         self.save = SavePolicy::Nothing;
+        self
+    }
+
+    /// Makes this a kiosk: the player cannot quit from the keyboard or the menu.
+    pub fn with_kiosk(mut self) -> Self {
+        self.kiosk = true;
         self
     }
 
@@ -116,7 +127,13 @@ impl App {
     }
 
     fn dispatch(&mut self, ctx: &egui::Context, command: Command) {
-        match route(command, self.dialog.is_some(), ctx.any_popup_open()) {
+        let routed = route(command, self.dialog.is_some(), ctx.any_popup_open());
+        let routed = if self.kiosk {
+            lock_quit(routed)
+        } else {
+            routed
+        };
+        match routed {
             Route::Run(command) => self.run(ctx, command),
             Route::CloseDialog => self.dialog = None,
             Route::Ignore => {}
@@ -207,6 +224,7 @@ impl App {
             self.theme,
             self.sound.settings(),
             self.sound_menu_pinned,
+            !self.kiosk,
         ) {
             Some(MenuAction::Command(command)) => {
                 if menu_click_allowed(command, self.dialog.is_some()) {
@@ -243,7 +261,13 @@ impl App {
             &scene_adapter::to_scene(snapshot),
             self.theme,
         );
-        hud::draw(&painter, &geometry, snapshot, self.lane.score_sheet());
+        hud::draw(
+            &painter,
+            &geometry,
+            snapshot,
+            self.lane.score_sheet(),
+            self.kiosk,
+        );
     }
 }
 
@@ -300,7 +324,7 @@ impl eframe::App for App {
                 .frame(egui::Frame::NONE)
                 .show(ui, |ui| self.hud_view(ui, &snapshot));
         }
-        dialogs::show(&ctx, &mut self.dialog, VERSION);
+        dialogs::show(&ctx, &mut self.dialog, VERSION, self.kiosk);
         let home = self.follow.is_home();
         if let Some(run) = &mut self.capture {
             run.frame(&ctx, home);
@@ -451,6 +475,19 @@ mod tests {
             .with_capture(run)
             .save(&mut storage);
         assert!(storage.0.is_empty());
+    }
+
+    #[test]
+    fn a_kiosk_run_saves_the_sound_settings() {
+        let mut storage = Fake::default();
+        app(SoundSettings::default(), false, ScreenState::default())
+            .with_kiosk()
+            .save(&mut storage);
+        assert_eq!(
+            settings_store::load(Some(&storage)),
+            SoundSettings::default()
+        );
+        assert!(!storage.0.is_empty());
     }
 
     #[test]

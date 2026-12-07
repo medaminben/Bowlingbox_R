@@ -16,10 +16,10 @@ pub fn about_text(version: &str) -> String {
 }
 
 /// Shows the open dialog; its close button or title-bar cross clears `open`.
-pub fn show(ctx: &egui::Context, open: &mut Option<Dialog>, version: &str) {
+pub fn show(ctx: &egui::Context, open: &mut Option<Dialog>, version: &str, kiosk: bool) {
     let Some(dialog) = *open else { return };
     let (title, text) = match dialog {
-        Dialog::Controls => ("Controls", hud_text::controls_help().to_owned()),
+        Dialog::Controls => ("Controls", hud_text::controls_help(kiosk).to_owned()),
         Dialog::About => ("About", about_text(version)),
     };
     let mut window_open = true;

@@ -8,10 +8,12 @@ use bowlingbox_score::{PINS, ScoreSheet, Slot};
 use crate::sound_settings::SoundSettings;
 
 /// The hint under the 3D view for the phase; empty while nothing needs saying.
-pub fn hint(phase: Phase) -> &'static str {
+/// In a kiosk the game-over hint leaves out the quit key, which does nothing there.
+pub fn hint(phase: Phase, kiosk: bool) -> &'static str {
     match phase {
         Phase::Aiming => "<- -> move  A D angle  Space charge  T theme",
         Phase::Charging => "release to throw",
+        Phase::GameOver if kiosk => "N: new game   T: theme   M: mute",
         Phase::GameOver => "N: new game   T: theme   M: mute   Esc: quit",
         Phase::Rolling | Phase::Settling | Phase::FrameDone => "",
     }
@@ -96,7 +98,15 @@ pub fn sound_status(settings: SoundSettings) -> String {
 }
 
 /// Text of the Help > Controls dialog.
-pub fn controls_help() -> &'static str {
+pub fn controls_help(kiosk: bool) -> &'static str {
+    if kiosk {
+        return "Left / Right or mouse move: position the ball\n\
+     A / D or right-drag: aim angle\n\
+     Hold Space or left button: charge, release to throw\n\
+     T: change the scenery\n\
+     M: mute sound    + / -: volume    B: background ambience\n\
+     N: new game";
+    }
     "Left / Right or mouse move: position the ball\n\
      A / D or right-drag: aim angle\n\
      Hold Space or left button: charge, release to throw\n\
@@ -294,8 +304,19 @@ mod tests {
     }
 
     #[test]
+    fn a_kiosk_offers_no_quit() {
+        assert_eq!(
+            hint(Phase::GameOver, true),
+            "N: new game   T: theme   M: mute"
+        );
+        assert!(!controls_help(true).contains("quit"));
+        assert!(hint(Phase::GameOver, false).ends_with("Esc: quit"));
+        assert!(controls_help(false).contains("Esc / Ctrl+Q: quit"));
+    }
+
+    #[test]
     fn controls_help_names_every_binding() {
-        let help = controls_help();
+        let help = controls_help(false);
         for key in [
             "Left / Right",
             "A / D",
@@ -314,10 +335,10 @@ mod tests {
 
     #[test]
     fn hint_offers_the_theme_key_only_while_standing_still() {
-        assert!(hint(Phase::Aiming).contains("T theme"));
-        assert!(hint(Phase::GameOver).contains("T: theme"));
-        assert_eq!(hint(Phase::Charging), "release to throw");
-        assert_eq!(hint(Phase::Rolling), "");
+        assert!(hint(Phase::Aiming, false).contains("T theme"));
+        assert!(hint(Phase::GameOver, false).contains("T: theme"));
+        assert_eq!(hint(Phase::Charging, false), "release to throw");
+        assert_eq!(hint(Phase::Rolling, false), "");
     }
 
     #[test]

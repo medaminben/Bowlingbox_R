@@ -68,6 +68,14 @@ pub fn route(command: Command, dialog_open: bool, menu_open: bool) -> Route {
     }
 }
 
+/// A kiosk has no way out from the keyboard: a quit route is dropped, everything else stays.
+pub fn lock_quit(route: Route) -> Route {
+    match route {
+        Route::Run(Command::Quit) => Route::Ignore,
+        other => other,
+    }
+}
+
 /// Whether a menu click on `command` acts. A click is an explicit choice, so it skips `route`
 /// (the menu is still open in that frame); only a dialog blocks the game items. Quit always acts.
 pub fn menu_click_allowed(command: Command, dialog_open: bool) -> bool {
@@ -141,6 +149,27 @@ mod tests {
         assert_eq!(
             route(Command::Release, true, true),
             Route::Run(Command::Release)
+        );
+    }
+
+    #[test]
+    fn a_kiosk_ignores_esc_and_ctrl_q() {
+        assert_eq!(
+            lock_quit(route(Command::Escape, false, false)),
+            Route::Ignore
+        );
+        assert_eq!(lock_quit(route(Command::Quit, false, false)), Route::Ignore);
+    }
+
+    #[test]
+    fn a_kiosk_still_closes_a_dialog_and_plays() {
+        assert_eq!(
+            lock_quit(route(Command::Escape, true, false)),
+            Route::CloseDialog
+        );
+        assert_eq!(
+            lock_quit(route(Command::StartCharge, false, false)),
+            Route::Run(Command::StartCharge)
         );
     }
 

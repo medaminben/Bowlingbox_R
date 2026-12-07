@@ -84,6 +84,9 @@ fn main() -> eframe::Result {
             if let Some(path) = startup.capture.clone() {
                 app = app.with_capture(capture::Run::new(path, capture_outcome));
             }
+            if startup.kiosk {
+                app = app.with_kiosk();
+            }
             Ok(if stats {
                 Box::new(app::RedrawAlways(app))
             } else {

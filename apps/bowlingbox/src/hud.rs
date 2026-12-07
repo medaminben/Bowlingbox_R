@@ -71,9 +71,15 @@ impl HudGeometry {
 }
 
 /// Draws the HUD of `snapshot` into `painter`.
-pub fn draw(painter: &Painter, g: &HudGeometry, snapshot: &Snapshot, sheet: &dyn ScoreSheet) {
+pub fn draw(
+    painter: &Painter,
+    g: &HudGeometry,
+    snapshot: &Snapshot,
+    sheet: &dyn ScoreSheet,
+    kiosk: bool,
+) {
     draw_scoreboard(&painter.with_clip_rect(g.top), g, sheet);
-    draw_bottom(painter, g, snapshot, sheet);
+    draw_bottom(painter, g, snapshot, sheet, kiosk);
 }
 
 fn to_egui(r: scoreboard::Rect) -> Rect {
@@ -147,7 +153,13 @@ fn fit(painter: &Painter, text: &str, size: f32, max_width: f32) -> f32 {
     }
 }
 
-fn draw_bottom(painter: &Painter, g: &HudGeometry, snapshot: &Snapshot, sheet: &dyn ScoreSheet) {
+fn draw_bottom(
+    painter: &Painter,
+    g: &HudGeometry,
+    snapshot: &Snapshot,
+    sheet: &dyn ScoreSheet,
+    kiosk: bool,
+) {
     let bar = g.power_bar;
     painter.rect_stroke(bar, 0.0, Stroke::new(2.0, LINE), StrokeKind::Inside);
     let power = snapshot.power.clamp(0.0, 1.0);
@@ -185,7 +197,7 @@ fn draw_bottom(painter: &Painter, g: &HudGeometry, snapshot: &Snapshot, sheet: &
     let room = (centre - bar.right())
         .min(right - result_width - centre)
         .max(0.0);
-    let hint = hud_text::hint(snapshot.phase);
+    let hint = hud_text::hint(snapshot.phase, kiosk);
     let hint_size = fit(painter, hint, size, 2.0 * room - 2.0 * g.margin);
     painter.text(
         pos2(centre, mid_y),

@@ -78,6 +78,7 @@ pub fn show(
     current: ThemeId,
     settings: SoundSettings,
     pin_sound: bool,
+    quit_item: bool,
 ) -> Option<MenuAction> {
     let sound = sound_menu(settings);
     let mut chosen = None;
@@ -91,13 +92,15 @@ pub fn show(
                 chosen = Some(MenuAction::Command(Command::NewGame));
                 ui.close();
             }
-            ui.separator();
-            if ui
-                .add(egui::Button::new(QUIT).shortcut_text(QUIT_SHORTCUT))
-                .clicked()
-            {
-                chosen = Some(MenuAction::Command(Command::Quit));
-                ui.close();
+            if quit_item {
+                ui.separator();
+                if ui
+                    .add(egui::Button::new(QUIT).shortcut_text(QUIT_SHORTCUT))
+                    .clicked()
+                {
+                    chosen = Some(MenuAction::Command(Command::Quit));
+                    ui.close();
+                }
             }
         });
         ui.menu_button("View", |ui| {
