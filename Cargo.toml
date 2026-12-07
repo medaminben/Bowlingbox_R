@@ -53,6 +53,12 @@ pedantic = { level = "warn", priority = -1 }
 # Clippy 1.92 flags exact float comparisons in tests, which assert exact values on purpose.
 float_cmp = "allow"
 
+# The kiosk binary: release, stripped, thin LTO. Installers keep using `release`.
+[profile.kiosk]
+inherits = "release"
+strip = true
+lto = "thin"
+
 # Physics runs every frame; unoptimised it can take longer than a frame when pins collide.
 [profile.dev.package.rapier3d]
 opt-level = 3
