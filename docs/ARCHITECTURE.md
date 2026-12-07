@@ -252,8 +252,11 @@ own memory, which includes the zoom, is not saved either.
 
 **Command line and screenshots**
 
-- `cli` parses `--theme`, `--mute`, `--debug-view`, `--screen` and `--capture` with clap and collects
-  the startup warnings, which `main` prints once.
+- `cli` parses `--theme`, `--mute`, `--debug-view`, `--screen`, `--capture` and `--kiosk` with clap and
+  collects the startup warnings, which `main` prints once. `--kiosk` conflicts with `--screen` and
+  `--capture`.
+- `window` builds the viewport. A kiosk is fullscreen with no frame and no minimum size; a capture run
+  uses the capture size; otherwise the window opens at 960x640 with a minimum of 800x600.
 - `screen` opens a named screen for the manual (`game`, `controls`, `about`, `sound-menu`,
   `theme-classic`, `theme-outdoor`): an open dialog, the Sound menu drawn open, or a theme.
 - `capture` takes the manual's screenshots for `cargo bk manual capture`. After at least 10 frames,
@@ -274,9 +277,12 @@ own memory, which includes the zoom, is not saved either.
 | `bowlingbox-audio` | `kira` (cpal backend only), `hound` |
 | `bowlingbox` | the four crates above, `eframe`, `clap`, `glam`; `buildkit` at build time |
 
-- `eframe` runs with the wgpu renderer and its default features off. Only `wgpu`, `default_fonts`,
-  `wayland`, `x11`, `accesskit` and `persistence` are on. The app also names `winit` to switch on
-  `wayland-csd-adwaita`, so GNOME on Wayland draws a title bar.
+- `eframe` 0.35 runs with the wgpu renderer and its default features off. `wgpu`, `default_fonts`, `x11`
+  and `persistence` are always on. `wayland` and `accesskit` come from two default features of the
+  `bowlingbox` crate. `wayland` also names `winit` to switch on `wayland-csd-adwaita`, so GNOME on
+  Wayland draws a title bar. `accessibility` is screen-reader support over AT-SPI and also pulls winit's
+  Wayland backend. The kiosk build (`--no-default-features`) leaves both out and links no Wayland
+  library; `wayland-client` stays in the tree through egui-winit's clipboard.
 - The workspace pins `wgpu` to the version that eframe's `egui-wgpu` uses, so the build has one wgpu.
 - `buildkit` supplies the version that `--version` and the About window show.
 - On Linux, cpal needs the ALSA headers to build (`libasound2-dev`) and the ALSA library at run time,

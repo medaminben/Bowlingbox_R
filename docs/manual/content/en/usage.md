@@ -6,7 +6,8 @@ summary: Start the game, throw and use the menus.
 
 ## Starting the game
 
-Start Bowlingbox from its entry in your applications menu, or run `bowlingbox` in a terminal.
+Start Bowlingbox from its entry in your applications menu, or run `bowlingbox` in a terminal. For a machine that only runs the game, `bowlingbox --kiosk` starts it
+fullscreen without a window frame; see [Settings](settings.md#starting-options).
 
 ## Where the game stands
 
@@ -55,7 +56,7 @@ and hold the left button to charge and release it to throw.
 | M | Mute or unmute |
 | + or =, - | Louder, quieter (the keypad keys too) |
 | B | Background ambience on or off |
-| Esc, Ctrl+Q | Quit |
+| Esc, Ctrl+Q | Quit (not in a kiosk, see [Settings](settings.md#starting-options)) |
 
 ![The Controls window (Help, Controls)](shot:controls)
 
@@ -74,7 +75,7 @@ game remembers.
 - **Game, New Game** (Ctrl+N) starts over.
 - **Game, Quit** (Ctrl+Q) closes the window. So does Esc. While the Controls or About window is open,
   Esc closes it first and Ctrl+Q still quits. While a menu is open, Esc closes the menu and Ctrl+Q does
-  nothing.
+  nothing. In a kiosk (`--kiosk`) there is no Quit item, and Esc and Ctrl+Q do not quit.
 - **View, Theme** picks the theme; the current one is marked.
 - **Sound** has Mute, Volume up, Volume down and Background ambience; the first and last are checked while on.
   Volume up is greyed out at 100 % and Volume down at 0 %.

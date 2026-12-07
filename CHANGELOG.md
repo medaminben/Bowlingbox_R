@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### For players
+
+- `--kiosk` starts the game fullscreen without a window frame. Esc and Ctrl+Q do not quit, and the Game
+  menu has no Quit item. It cannot be combined with `--screen` or `--capture`.
+
+### For developers
+
+- The project builds with Rust 1.92.0, eframe 0.35 and wgpu 29. CI checks the aarch64 build on that version.
+- The `bowlingbox` crate has the default features `wayland` and `accessibility`. The X11-only kiosk build is
+  `cargo build -p bowlingbox --profile kiosk --no-default-features --locked`. It is stripped, uses thin LTO and
+  links no Wayland library.
+
 ## 2.0.0
 
 Bowlingbox 2.0.0 is the Rust port of the 3D ten-pin bowling game. It succeeds

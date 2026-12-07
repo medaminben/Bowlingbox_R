@@ -31,7 +31,7 @@ saved. See [Settings](settings.md) for the folder. After `--mute` the saved mute
 ## The Controls or About window is open and the keys do nothing
 
 That is how it works: while one of the two windows is open, the game keys do not reach the lane. Press Esc
-or the Close button. A second Esc quits the game.
+or the Close button. A second Esc quits the game, except in a kiosk (`--kiosk`), where Esc never quits.
 
 ## The game runs slowly
 

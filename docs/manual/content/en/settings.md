@@ -16,6 +16,9 @@ starts in Neon Hall unless you use `--theme`. The window size is not remembered 
   unknown name prints a warning in the terminal and starts Neon Hall.
 - `bowlingbox --mute` starts without sound. That mutes only this session and does not change the saved mute
   setting, unless you switch mute or the volume yourself during the session.
+- `bowlingbox --kiosk` starts fullscreen without a window frame and without a way to quit from the
+  keyboard or the menu. Esc still closes the Controls or About window. You cannot combine it with
+  `--screen` or `--capture`. It changes no setting.
 - `bowlingbox --debug-view` shows the lane from above instead of the 3D view.
 
 ## Where it is saved

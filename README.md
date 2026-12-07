@@ -4,9 +4,9 @@
 [![release](https://img.shields.io/github/v/release/medaminben/Bowlingbox_R)](https://github.com/medaminben/Bowlingbox_R/releases/latest)
 [![downloads](https://img.shields.io/github/downloads/medaminben/Bowlingbox_R/total)](https://github.com/medaminben/Bowlingbox_R/releases)
 [![manual](https://img.shields.io/badge/manual-online-2E7D32)](https://medaminben.github.io/Bowlingbox_R/)
-![Rust 1.100](https://img.shields.io/badge/Rust-1.100-B7410E)
-![egui 0.37](https://img.shields.io/badge/egui-0.37-3E7BCE)
-![wgpu 30](https://img.shields.io/badge/wgpu-30-5B4E96)
+![Rust 1.92](https://img.shields.io/badge/Rust-1.92-B7410E)
+![egui 0.35](https://img.shields.io/badge/egui-0.35-3E7BCE)
+![wgpu 29](https://img.shields.io/badge/wgpu-29-5B4E96)
 ![Rapier 0.36](https://img.shields.io/badge/Rapier-0.36-E07A2B)
 ![platform: Windows | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-555)
 [![license: MIT](https://img.shields.io/github/license/medaminben/Bowlingbox_R)](LICENSE)
@@ -65,18 +65,34 @@ cargo run --release -p bowlingbox
 cargo test
 ```
 
+The project builds with Rust 1.92.0, the version in `rust-toolchain.toml`, and CI checks that version on
+x86-64 and on aarch64. The `bowlingbox` crate has two default features. `wayland` turns on Wayland support
+and the GNOME title bar. `accessibility` turns on screen-reader support through AT-SPI, and it also pulls
+in winit's Wayland backend. For an X11-only kiosk build, turn both off and use the
+`kiosk` profile, which strips symbols and uses thin LTO:
+
+```
+cargo build -p bowlingbox --profile kiosk --no-default-features --locked
+```
+
+The binary is `build/target/kiosk/bowlingbox`, 26.0 MB against 37.7 MB for a release build. The
+`wayland-client` crate stays in the dependency tree through egui-winit's clipboard code, but the binary
+links no Wayland library.
+
 Command-line options:
 
 | Option | What it does |
 | --- | --- |
 | `--theme=neon\|classic\|outdoor` | Starts with this theme |
 | `--mute` | Starts without sound, for this session only |
+| `--kiosk` | Starts fullscreen without a window frame. Esc and Ctrl+Q do not quit, and the Game menu has no Quit item. Cannot be combined with `--screen` or `--capture` |
 | `--debug-view` | Draws the top-down physics view instead of the 3D view |
 | `--screen=<name>` | Opens a named screen, for the manual's screenshots |
 | `--version` | Prints the version |
 
 Two environment variables help with graphics problems. `BOWLINGBOX_RENDER=basic` turns off shadows,
-reflection and bloom. `BOWLINGBOX_RENDER_STATS=1` prints the GPU time of each render pass about once a
+reflection and bloom. `WGPU_BACKEND=gl` is wgpu's own variable; it makes the game use OpenGL on a machine
+without a Vulkan driver. `BOWLINGBOX_RENDER_STATS=1` prints the GPU time of each render pass about once a
 second. When the game falls back to the basic look or runs without sound, it prints one line on the
 error output that says why.
 
