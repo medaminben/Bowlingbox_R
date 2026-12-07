@@ -28,6 +28,9 @@ pub struct Cli {
     /// Write a screenshot of the screen (the game without `--screen`) to this PNG file and exit
     #[arg(long, value_name = "PATH")]
     pub capture: Option<PathBuf>,
+    /// Fullscreen, for a game kiosk: no window frame and no quit key
+    #[arg(long, conflicts_with_all = ["screen", "capture"])]
+    pub kiosk: bool,
 }
 
 /// What the command line and the environment decided.
@@ -36,6 +39,7 @@ pub struct Startup {
     pub theme: ThemeId,
     pub debug_view: bool,
     pub mute: bool,
+    pub kiosk: bool,
     pub screen: ScreenState,
     pub render_mode: RenderMode,
     /// `--capture`: where to write the screenshot.
@@ -86,6 +90,7 @@ impl Cli {
             theme: screen.theme.unwrap_or(theme_id),
             debug_view: self.debug_view,
             mute: self.mute,
+            kiosk: self.kiosk,
             screen,
             render_mode: render_mode_from_env(render_env),
             capture: self.capture.clone(),
@@ -108,6 +113,7 @@ mod tests {
         let startup = parse(&[]).startup(None);
         assert_eq!(startup.theme, ThemeId::NeonHall);
         assert!(!startup.debug_view);
+        assert!(!startup.kiosk);
         assert_eq!(startup.warnings, Vec::<String>::new());
     }
 
@@ -123,6 +129,7 @@ mod tests {
                 theme: ThemeId::Outdoor,
                 debug_view: false,
                 mute: false,
+                kiosk: false,
                 screen: ScreenState::default(),
                 render_mode: RenderMode::Full,
                 capture: None,
@@ -257,8 +264,29 @@ mod tests {
 
     #[test]
     fn flags_parse() {
-        let cli = parse(&["--mute", "--debug-view"]);
-        assert!(cli.mute && cli.debug_view);
+        let cli = parse(&["--mute", "--debug-view", "--kiosk"]);
+        assert!(cli.mute && cli.debug_view && cli.kiosk);
         assert!(Cli::try_parse_from(["bowlingbox", "--bogus"]).is_err());
+    }
+
+    #[test]
+    fn kiosk_starts_the_game_and_saves_settings() {
+        let s = parse(&["--kiosk"]).startup(None);
+        assert!(s.kiosk);
+        assert_eq!(s.screen, ScreenState::default());
+        assert_eq!(s.theme, ThemeId::NeonHall);
+    }
+
+    #[test]
+    fn kiosk_keeps_theme_and_mute() {
+        let s = parse(&["--kiosk", "--theme=classic", "--mute"]).startup(None);
+        assert!(s.kiosk && s.mute);
+        assert_eq!(s.theme, ThemeId::ClassicAlley);
+    }
+
+    #[test]
+    fn kiosk_refuses_screen_and_capture() {
+        assert!(Cli::try_parse_from(["bowlingbox", "--kiosk", "--screen=game"]).is_err());
+        assert!(Cli::try_parse_from(["bowlingbox", "--kiosk", "--capture=x.png"]).is_err());
     }
 }

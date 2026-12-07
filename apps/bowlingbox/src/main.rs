@@ -22,13 +22,13 @@ mod sound_director;
 mod sound_settings;
 mod theme_sounds;
 mod view3d;
+mod window;
 
 #[cfg(test)]
 mod recording_output;
 
 use bowlingbox_render::render_stats_from_env;
 use clap::Parser;
-use eframe::egui;
 use eframe::egui_wgpu::WgpuSetup;
 use std::sync::Arc;
 
@@ -50,15 +50,7 @@ fn main() -> eframe::Result {
     }
     let title = "Bowlingbox";
     let mut options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title(title)
-            .with_app_id("Bowlingbox")
-            .with_inner_size(if capturing {
-                capture::WINDOW.map(f32::from)
-            } else {
-                [960.0, 640.0]
-            })
-            .with_min_inner_size([800.0, 600.0]),
+        viewport: window::viewport(startup.kiosk, capturing),
         renderer: eframe::Renderer::Wgpu,
         // The window starts at its default size; only the sound settings are remembered.
         persist_window: false,
