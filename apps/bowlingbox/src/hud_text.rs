@@ -99,20 +99,20 @@ pub fn sound_status(settings: SoundSettings) -> String {
 
 /// Text of the Help > Controls dialog.
 pub fn controls_help(kiosk: bool) -> &'static str {
-    if kiosk {
-        return "Left / Right or mouse move: position the ball\n\
+    // The five lines both variants share.
+    macro_rules! shared_lines {
+        () => {
+            "Left / Right or mouse move: position the ball\n\
      A / D or right-drag: aim angle\n\
      Hold Space or left button: charge, release to throw\n\
      T: change the scenery\n\
-     M: mute sound    + / -: volume    B: background ambience\n\
-     N: new game";
+     M: mute sound    + / -: volume    B: background ambience\n"
+        };
     }
-    "Left / Right or mouse move: position the ball\n\
-     A / D or right-drag: aim angle\n\
-     Hold Space or left button: charge, release to throw\n\
-     T: change the scenery\n\
-     M: mute sound    + / -: volume    B: background ambience\n\
-     N: new game    Esc / Ctrl+Q: quit"
+    if kiosk {
+        return concat!(shared_lines!(), "N: new game");
+    }
+    concat!(shared_lines!(), "N: new game    Esc / Ctrl+Q: quit")
 }
 
 /// The warning for `--theme=<name>` with an unknown name.
@@ -331,6 +331,24 @@ mod tests {
         ] {
             assert!(help.contains(key), "{key}");
         }
+    }
+
+    #[test]
+    fn kiosk_controls_help_names_every_binding_except_quit() {
+        let help = controls_help(true);
+        for key in [
+            "Left / Right",
+            "A / D",
+            "Space",
+            "N: new game",
+            "T: change the scenery",
+            "M: mute sound",
+            "+ / -: volume",
+            "B: background ambience",
+        ] {
+            assert!(help.contains(key), "{key}");
+        }
+        assert!(!help.contains("Esc") && !help.contains("Ctrl+Q"));
     }
 
     #[test]
