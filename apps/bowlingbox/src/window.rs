@@ -21,11 +21,16 @@ pub fn viewport(kiosk: bool, capturing: bool) -> ViewportBuilder {
 
 /// The commands that move a kiosk window to the top-left corner and size it to the monitor, or
 /// none when it already covers it. Fullscreen is a request to the window manager; under a bare X
-/// server (the Yocto kiosk) nothing acts on it and the window keeps its default size.
+/// server (the Yocto kiosk) nothing acts on it and the window keeps its default size. An X server
+/// without `RandR` outputs (the fbdev driver) gets winit's 1x1 placeholder monitor, which is
+/// skipped.
 pub fn cover_monitor(info: &ViewportInfo) -> Vec<ViewportCommand> {
     let (Some(monitor), Some(inner)) = (info.monitor_size, info.inner_rect) else {
         return Vec::new();
     };
+    if monitor.min_elem() <= 1.0 {
+        return Vec::new();
+    }
     if inner.min.to_vec2().length() < 0.5 && (inner.size() - monitor).length() < 0.5 {
         return Vec::new();
     }
@@ -87,6 +92,11 @@ mod tests {
     #[test]
     fn a_window_off_the_origin_is_moved_back() {
         assert!(!cover_monitor(&info([1024.0, 768.0], [10.0, 0.0, 1024.0, 768.0])).is_empty());
+    }
+
+    #[test]
+    fn the_placeholder_monitor_of_an_x_server_without_randr_is_ignored() {
+        assert!(cover_monitor(&info([1.0, 1.0], [0.0, 0.0, 800.0, 600.0])).is_empty());
     }
 
     #[test]
