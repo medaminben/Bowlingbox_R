@@ -181,8 +181,8 @@ impl Run {
                 _ => None,
             })
         });
-        if reply.is_some() {
-            self.image = reply;
+        if let Some(image) = reply {
+            self.image = Some(image);
         }
         let ready = self.image.is_some();
         ctx.request_repaint();

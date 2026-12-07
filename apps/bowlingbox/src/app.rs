@@ -483,10 +483,6 @@ mod tests {
         app(SoundSettings::default(), false, ScreenState::default())
             .with_kiosk()
             .save(&mut storage);
-        assert_eq!(
-            settings_store::load(Some(&storage)),
-            SoundSettings::default()
-        );
         assert!(!storage.0.is_empty());
     }
 

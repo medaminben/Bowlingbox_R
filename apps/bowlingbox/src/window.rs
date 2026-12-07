@@ -42,7 +42,7 @@ mod tests {
 
     #[test]
     fn a_capture_window_has_the_capture_size() {
-        let [w, h] = crate::capture::WINDOW.map(f32::from);
+        let [w, h] = capture::WINDOW.map(f32::from);
         assert_eq!(viewport(false, true).inner_size, Some(egui::vec2(w, h)));
     }
 }

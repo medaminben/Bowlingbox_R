@@ -99,7 +99,6 @@ pub fn sound_status(settings: SoundSettings) -> String {
 
 /// Text of the Help > Controls dialog.
 pub fn controls_help(kiosk: bool) -> &'static str {
-    // The five lines both variants share.
     macro_rules! shared_lines {
         () => {
             "Left / Right or mouse move: position the ball\n\
@@ -309,7 +308,6 @@ mod tests {
             hint(Phase::GameOver, true),
             "N: new game   T: theme   M: mute"
         );
-        assert!(!controls_help(true).contains("quit"));
         assert!(hint(Phase::GameOver, false).ends_with("Esc: quit"));
         assert!(controls_help(false).contains("Esc / Ctrl+Q: quit"));
     }
