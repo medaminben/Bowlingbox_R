@@ -9,7 +9,7 @@ edition = "2024"
 rust-version = "1.92.0"
 
 [workspace.metadata.buildkit]
-version = "0.3.0"
+version = "0.3.1"
 first-release = "2.0.0"
 flow = "beta"
 repo = "medaminben/Bowlingbox_R"
@@ -39,7 +39,7 @@ system-deps.apt = [
 ]
 
 [workspace.dependencies]
-buildkit = { git = "https://github.com/medaminben/buildkit-rust", tag = "v0.3.0" }
+buildkit = { git = "https://github.com/medaminben/buildkit-rust", tag = "v0.3.1" }
 # The version eframe 0.35's egui-wgpu resolves to: one wgpu in the tree.
 wgpu = "29.0.4"
 # PNG for the capture hook; already in the tree through eframe's image dependency.
