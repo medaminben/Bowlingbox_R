@@ -10,7 +10,7 @@ The game remembers three sound settings for the next start: mute, volume and the
 them with the keys M, + and -, and B, or in the **Sound** menu. The theme is not remembered; the game
 starts in Neon Hall unless you use `--theme`. The window size is not remembered either.
 
-## Starting options
+## Starting options {#starting-options}
 
 - `bowlingbox --theme=classic` starts in a theme (`neon`, `classic` or `outdoor`, in any letter case). An
   unknown name prints a warning in the terminal and starts Neon Hall.
@@ -18,7 +18,7 @@ starts in Neon Hall unless you use `--theme`. The window size is not remembered 
   setting, unless you switch mute or the volume yourself during the session.
 - `bowlingbox --kiosk` starts fullscreen without a window frame and without a way to quit from the
   keyboard or the menu. Esc still closes the Controls or About window. You cannot combine it with
-  `--screen` or `--capture`. It changes no setting.
+  `--screen` or `--capture`. Sound settings you change in a kiosk are saved as usual.
 - `bowlingbox --debug-view` shows the lane from above instead of the 3D view.
 
 ## Where it is saved

@@ -6,8 +6,9 @@ summary: Start the game, throw and use the menus.
 
 ## Starting the game
 
-Start Bowlingbox from its entry in your applications menu, or run `bowlingbox` in a terminal. For a machine that only runs the game, `bowlingbox --kiosk` starts it
-fullscreen without a window frame; see [Settings](settings.md#starting-options).
+Start Bowlingbox from its entry in your applications menu, or run `bowlingbox` in a terminal. For a machine
+that only runs the game, `bowlingbox --kiosk` starts it fullscreen without a window frame; see
+[Settings](settings.md#starting-options).
 
 ## Where the game stands
 
