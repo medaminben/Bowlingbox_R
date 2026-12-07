@@ -445,7 +445,7 @@ impl RapierWorld {
     fn roll_ball(&mut self) {
         let body = &mut self.engine.bodies[self.ball];
         let y = body.translation().y;
-        if y > LANE.ball_radius + 0.01 || y < PIT_BALL_Y {
+        if !(PIT_BALL_Y..=LANE.ball_radius + 0.01).contains(&y) {
             return;
         }
         let v = body.linvel();

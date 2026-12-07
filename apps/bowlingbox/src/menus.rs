@@ -127,7 +127,7 @@ pub fn show(
         });
     });
     if let Some(rect) = sound_button.filter(|_| pin_sound) {
-        egui::Area::new(egui::Id::unique("pinned_sound_menu"))
+        egui::Area::new(egui::Id::new("pinned_sound_menu"))
             .order(egui::Order::Foreground)
             .fixed_pos(rect.left_bottom())
             .show(ui.ctx(), |ui| {

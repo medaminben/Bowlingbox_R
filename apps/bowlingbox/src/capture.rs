@@ -158,7 +158,7 @@ pub fn finish(window: Result<(), String>, outcome: &Outcome) -> Result<(), Strin
 pub struct Run {
     path: PathBuf,
     capture: Capture,
-    image: Arc<Mutex<Option<Arc<egui::ColorImage>>>>,
+    image: Option<Arc<egui::ColorImage>>,
     outcome: Outcome,
 }
 
@@ -167,7 +167,7 @@ impl Run {
         Self {
             path,
             capture: Capture::default(),
-            image: Arc::default(),
+            image: None,
             outcome,
         }
     }
@@ -175,21 +175,21 @@ impl Run {
     /// Call at the end of every frame. Keeps the window drawing, asks for the screenshot, writes
     /// it and closes the window.
     pub fn frame(&mut self, ctx: &egui::Context, camera_home: bool) {
-        let ready = self.image.lock().is_ok_and(|slot| slot.is_some());
+        let reply = ctx.input(|i| {
+            i.events.iter().find_map(|event| match event {
+                egui::Event::Screenshot { image, .. } => Some(Arc::clone(image)),
+                _ => None,
+            })
+        });
+        if reply.is_some() {
+            self.image = reply;
+        }
+        let ready = self.image.is_some();
         ctx.request_repaint();
         let result = match self.capture.frame(camera_home, ready) {
             Step::Wait => return,
             Step::Request => {
-                let slot = Arc::clone(&self.image);
-                let wake = ctx.clone();
-                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(
-                    egui::ScreenshotCallback::new(move |image| {
-                        if let Ok(mut slot) = slot.lock() {
-                            *slot = Some(image);
-                        }
-                        wake.request_repaint();
-                    }),
-                ));
+                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
                 return;
             }
             Step::Write => self.write(),
@@ -201,13 +201,8 @@ impl Run {
         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
     }
 
-    fn write(&self) -> Result<(), String> {
-        let image = self
-            .image
-            .lock()
-            .map_err(|e| e.to_string())?
-            .take()
-            .ok_or("the screenshot is gone")?;
+    fn write(&mut self) -> Result<(), String> {
+        let image = self.image.take().ok_or("the screenshot is gone")?;
         if let Some(note) = size_note(image.size) {
             eprintln!("{note}");
         }

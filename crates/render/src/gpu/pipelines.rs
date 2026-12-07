@@ -111,11 +111,11 @@ fn scene_pipeline(
     p: &ScenePass<'_>,
 ) -> wgpu::RenderPipeline {
     let attributes = wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x3];
-    let mesh_buffers = [Some(wgpu::VertexBufferLayout {
+    let mesh_buffers = [wgpu::VertexBufferLayout {
         array_stride: VERTEX_STRIDE,
         step_mode: wgpu::VertexStepMode::Vertex,
         attributes: &attributes,
-    })];
+    }];
     let targets = [Some(wgpu::ColorTargetState {
         format,
         blend: p.blend,
@@ -177,11 +177,11 @@ pub fn shadow_pipeline(
             module: &module,
             entry_point: Some("vs_shadow"),
             compilation_options: wgpu::PipelineCompilationOptions::default(),
-            buffers: &[Some(wgpu::VertexBufferLayout {
+            buffers: &[wgpu::VertexBufferLayout {
                 array_stride: VERTEX_STRIDE,
                 step_mode: wgpu::VertexStepMode::Vertex,
                 attributes: &attributes,
-            })],
+            }],
         },
         // No culling, as in C++ (which never enables GL_CULL_FACE): both faces cast, whatever
         // the light view's handedness does to the winding.

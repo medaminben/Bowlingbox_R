@@ -199,13 +199,11 @@ impl GpuTimer {
         for slot in &mut self.slots {
             match slot.state.load(Ordering::Acquire) {
                 MAPPED => {
-                    let ticks: Vec<u64> = slot.readback.get_mapped_range(..).map_or_else(
-                        |_| Vec::new(),
-                        |bytes| {
-                            let words = bytes.as_chunks::<8>().0;
-                            words.iter().map(|b| u64::from_le_bytes(*b)).collect()
-                        },
-                    );
+                    let ticks: Vec<u64> = {
+                        let bytes = slot.readback.get_mapped_range(..);
+                        let words = bytes.as_chunks::<8>().0;
+                        words.iter().map(|b| u64::from_le_bytes(*b)).collect()
+                    };
                     slot.readback.unmap();
                     for (p, pass) in [
                         TimedPass::Shadow,

@@ -290,7 +290,7 @@ fn render_at(
     gpu.device
         .poll(wgpu::PollType::wait_indefinitely())
         .expect("poll");
-    let pixels = slice.get_mapped_range().expect("mapped range").to_vec();
+    let pixels = slice.get_mapped_range().to_vec();
     readback.unmap();
     Some(Image {
         width: size[0],
