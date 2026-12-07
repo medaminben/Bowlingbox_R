@@ -18,7 +18,7 @@ use crate::menus::{self, MenuAction};
 use crate::screen::ScreenState;
 use crate::sound_control::SoundControl;
 use crate::sound_settings::SoundSettings;
-use crate::{debug_view, hud_text, lane_commands, scene_adapter, settings_store, view3d};
+use crate::{debug_view, hud_text, lane_commands, scene_adapter, settings_store, view3d, window};
 
 const VERSION: &str = env!("BK_VERSION_FULL");
 
@@ -290,6 +290,11 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        if self.kiosk {
+            for command in ctx.input(|i| window::cover_monitor(i.viewport())) {
+                ctx.send_viewport_cmd(command);
+            }
+        }
         self.handle_input(&ctx);
 
         let elapsed = fixed_step::frame_time(self.idle, ctx.input(|i| i.unstable_dt));
