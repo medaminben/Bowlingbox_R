@@ -490,6 +490,30 @@ mod tests {
         assert!(!storage.0.is_empty());
     }
 
+    /// Runs `Command::Escape` through `dispatch` and reports whether the root viewport was told to close.
+    fn escape_closes_the_window(mut app: App) -> bool {
+        let ctx = egui::Context::default();
+        let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            app.dispatch(ui.ctx(), Command::Escape);
+        });
+        output.viewport_output[&egui::ViewportId::ROOT]
+            .commands
+            .iter()
+            .any(|command| matches!(command, egui::ViewportCommand::Close))
+    }
+
+    #[test]
+    fn a_kiosk_app_does_not_close_on_escape() {
+        let kiosk = app(SoundSettings::default(), false, ScreenState::default()).with_kiosk();
+        assert!(!escape_closes_the_window(kiosk));
+    }
+
+    #[test]
+    fn a_normal_app_closes_on_escape() {
+        let normal = app(SoundSettings::default(), false, ScreenState::default());
+        assert!(escape_closes_the_window(normal));
+    }
+
     #[test]
     fn a_screen_run_saves_nothing() {
         let mut storage = Fake::default();
