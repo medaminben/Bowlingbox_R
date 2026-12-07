@@ -11,7 +11,7 @@ bowlingbox-audio = { path = "../../crates/audio" }
 bowlingbox-lane = { path = "../../crates/lane" }
 bowlingbox-render = { path = "../../crates/render" }
 glam = "0.34.3"
-eframe = { version = "0.35", default-features = false, features = ["wgpu", "default_fonts", "x11", "accesskit", "persistence"] }
+eframe = { version = "0.35", default-features = false, features = ["wgpu", "default_fonts", "x11", "persistence"] }
 
 # eframe trims winit's default features; this one brings back client-side window decorations
 # (sctk-adwaita), so GNOME on Wayland draws a title bar.
@@ -23,9 +23,11 @@ png.workspace = true
 buildkit.workspace = true
 
 [features]
-default = ["wayland"]
-# Wayland support and GNOME's title bar; the X11-only kiosk build leaves it out.
+default = ["wayland", "accessibility"]
+# winit's Wayland backend and GNOME's title bar; the X11-only kiosk build leaves them out.
 wayland = ["eframe/wayland", "dep:winit"]
+# Screen-reader support over AT-SPI; it also pulls winit's Wayland code, so the X11-only kiosk build leaves it out.
+accessibility = ["eframe/accesskit"]
 
 [lints]
 workspace = true
