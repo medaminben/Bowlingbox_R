@@ -8,7 +8,7 @@ use bowlingbox_score::ScoreCalculator;
 use eframe::egui;
 
 use crate::capture;
-use crate::command::{Command, CommandTarget, Route, lock_quit, menu_click_allowed, route};
+use crate::command::{Command, CommandTarget, Route, kiosk_route, menu_click_allowed, route};
 use crate::dialogs::{self, Dialog};
 use crate::fixed_step::{self, FixedStep};
 use crate::follow_camera::FollowCamera;
@@ -18,7 +18,9 @@ use crate::menus::{self, MenuAction};
 use crate::screen::ScreenState;
 use crate::sound_control::SoundControl;
 use crate::sound_settings::SoundSettings;
-use crate::{debug_view, hud_text, lane_commands, scene_adapter, settings_store, view3d, window};
+use crate::{
+    debug_view, hud_text, lane_commands, power, scene_adapter, settings_store, view3d, window,
+};
 
 const VERSION: &str = env!("BK_VERSION_FULL");
 
@@ -129,13 +131,14 @@ impl App {
     fn dispatch(&mut self, ctx: &egui::Context, command: Command) {
         let routed = route(command, self.dialog.is_some(), ctx.any_popup_open());
         let routed = if self.kiosk {
-            lock_quit(routed)
+            kiosk_route(routed)
         } else {
             routed
         };
         match routed {
             Route::Run(command) => self.run(ctx, command),
             Route::CloseDialog => self.dialog = None,
+            Route::OpenPowerDialog => self.dialog = Some(Dialog::Power),
             Route::Ignore => {}
         }
     }
@@ -329,7 +332,9 @@ impl eframe::App for App {
                 .frame(egui::Frame::NONE)
                 .show(ui, |ui| self.hud_view(ui, &snapshot));
         }
-        dialogs::show(&ctx, &mut self.dialog, VERSION, self.kiosk);
+        if let Some(choice) = dialogs::show(&ctx, &mut self.dialog, VERSION, self.kiosk) {
+            power::request(choice);
+        }
         let home = self.follow.is_home();
         if let Some(run) = &mut self.capture {
             run.frame(&ctx, home);
@@ -507,6 +512,20 @@ mod tests {
     fn a_kiosk_app_does_not_close_on_escape() {
         let kiosk = app(SoundSettings::default(), false, ScreenState::default()).with_kiosk();
         assert!(!escape_closes_the_window(kiosk));
+    }
+
+    #[test]
+    fn esc_in_a_kiosk_asks_to_shut_down_and_esc_again_closes_the_question() {
+        let mut kiosk = app(SoundSettings::default(), false, ScreenState::default()).with_kiosk();
+        let ctx = egui::Context::default();
+        let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+            kiosk.dispatch(ui.ctx(), Command::Escape);
+        });
+        assert_eq!(kiosk.dialog, Some(Dialog::Power));
+        let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+            kiosk.dispatch(ui.ctx(), Command::Escape);
+        });
+        assert_eq!(kiosk.dialog, None);
     }
 
     #[test]

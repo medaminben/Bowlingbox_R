@@ -109,7 +109,7 @@ pub fn controls_help(kiosk: bool) -> &'static str {
         };
     }
     if kiosk {
-        return concat!(shared_lines!(), "N: new game");
+        return concat!(shared_lines!(), "N: new game    Esc: shut down or restart");
     }
     concat!(shared_lines!(), "N: new game    Esc / Ctrl+Q: quit")
 }
@@ -332,7 +332,7 @@ mod tests {
     }
 
     #[test]
-    fn kiosk_controls_help_names_every_binding_except_quit() {
+    fn kiosk_controls_help_offers_shut_down_instead_of_quit() {
         let help = controls_help(true);
         for key in [
             "Left / Right",
@@ -346,7 +346,8 @@ mod tests {
         ] {
             assert!(help.contains(key), "{key}");
         }
-        assert!(!help.contains("Esc") && !help.contains("Ctrl+Q"));
+        assert!(help.contains("Esc: shut down or restart"));
+        assert!(!help.contains("quit") && !help.contains("Ctrl+Q"));
     }
 
     #[test]

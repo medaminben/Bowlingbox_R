@@ -4,8 +4,8 @@
 
 ### For players
 
-- `--kiosk` starts the game fullscreen without a window frame. Esc and Ctrl+Q do not quit, and the Game
-  menu has no Quit item. It cannot be combined with `--screen` or `--capture`.
+- `--kiosk` starts the game fullscreen without a window frame. Esc and Ctrl+Q ask whether to shut down
+  or restart the machine instead of quitting, and the Game menu has no Quit item. It cannot be combined with `--screen` or `--capture`.
 
 ### For developers
 

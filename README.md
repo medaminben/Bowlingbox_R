@@ -85,7 +85,7 @@ Command-line options:
 | --- | --- |
 | `--theme=neon\|classic\|outdoor` | Starts with this theme |
 | `--mute` | Starts without sound, for this session only |
-| `--kiosk` | Starts fullscreen without a window frame. Esc and Ctrl+Q do not quit, and the Game menu has no Quit item. Cannot be combined with `--screen` or `--capture` |
+| `--kiosk` | Starts fullscreen without a window frame. Esc and Ctrl+Q ask whether to shut down or restart the machine, and the Game menu has no Quit item. Cannot be combined with `--screen` or `--capture` |
 | `--debug-view` | Draws the top-down physics view instead of the 3D view |
 | `--screen=<name>` | Opens a named screen, for the manual's screenshots |
 | `--version` | Prints the version |

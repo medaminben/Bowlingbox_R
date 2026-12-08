@@ -1,29 +1,40 @@
-//! The Controls and About dialogs. While one is open the lane keeps running, but `command::route`
-//! drops the game keys.
+//! The Controls, About and (kiosk) power dialogs. While one is open the lane keeps running, but
+//! `command::route` drops the game keys.
 
 use eframe::egui;
 
 use crate::hud_text;
+use crate::power::Power;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dialog {
     Controls,
     About,
+    /// Kiosk: shut down or restart the machine.
+    Power,
 }
 
 pub fn about_text(version: &str) -> String {
     format!("Bowlingbox {version}\nA 3D ten-pin bowling game, rebuilt in Rust.\nPhysics: Rapier.")
 }
 
-/// Shows the open dialog; its close button or title-bar cross clears `open`.
-pub fn show(ctx: &egui::Context, open: &mut Option<Dialog>, version: &str, kiosk: bool) {
-    let Some(dialog) = *open else { return };
+/// Shows the open dialog; its close button or title-bar cross clears `open`. Returns the power
+/// button the player clicked, if any.
+pub fn show(
+    ctx: &egui::Context,
+    open: &mut Option<Dialog>,
+    version: &str,
+    kiosk: bool,
+) -> Option<Power> {
+    let dialog = (*open)?;
     let (title, text) = match dialog {
         Dialog::Controls => ("Controls", hud_text::controls_help(kiosk).to_owned()),
         Dialog::About => ("About", about_text(version)),
+        Dialog::Power => ("Shut down", POWER_TEXT.to_owned()),
     };
     let mut window_open = true;
     let mut close = false;
+    let mut power = None;
     egui::Window::new(title)
         .collapsible(false)
         .resizable(false)
@@ -32,12 +43,27 @@ pub fn show(ctx: &egui::Context, open: &mut Option<Dialog>, version: &str, kiosk
         .show(ctx, |ui| {
             ui.label(text);
             ui.add_space(8.0);
-            close = ui.button("Close").clicked();
+            if dialog == Dialog::Power {
+                ui.horizontal(|ui| {
+                    if ui.button("Shut down").clicked() {
+                        power = Some(Power::ShutDown);
+                    }
+                    if ui.button("Restart").clicked() {
+                        power = Some(Power::Restart);
+                    }
+                    close = ui.button("Cancel").clicked();
+                });
+            } else {
+                close = ui.button("Close").clicked();
+            }
         });
-    if !window_open || close {
+    if !window_open || close || power.is_some() {
         *open = None;
     }
+    power
 }
+
+const POWER_TEXT: &str = "Turn the BowlingBox off, or restart it?\nEsc: back to the game.";
 
 #[cfg(test)]
 mod tests {

@@ -13,6 +13,7 @@ mod hud_text;
 mod input;
 mod lane_commands;
 mod menus;
+mod power;
 mod scene_adapter;
 mod scoreboard;
 mod screen;

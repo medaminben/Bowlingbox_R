@@ -55,6 +55,8 @@ pub enum Route {
     CloseDialog,
     /// The open menu closes itself on Esc; nothing else happens.
     Ignore,
+    /// Kiosk: ask whether to shut the machine down or restart it.
+    OpenPowerDialog,
 }
 
 pub fn route(command: Command, dialog_open: bool, menu_open: bool) -> Route {
@@ -68,10 +70,10 @@ pub fn route(command: Command, dialog_open: bool, menu_open: bool) -> Route {
     }
 }
 
-/// A kiosk has no way out from the keyboard: a quit route is dropped, everything else stays.
-pub fn lock_quit(route: Route) -> Route {
+/// A kiosk has no desktop to quit to: a quit route asks to shut down or restart instead.
+pub fn kiosk_route(route: Route) -> Route {
     match route {
-        Route::Run(Command::Quit) => Route::Ignore,
+        Route::Run(Command::Quit) => Route::OpenPowerDialog,
         other => other,
     }
 }
@@ -153,22 +155,25 @@ mod tests {
     }
 
     #[test]
-    fn a_kiosk_ignores_esc_and_ctrl_q() {
+    fn a_kiosk_asks_to_shut_down_on_esc_and_ctrl_q() {
         assert_eq!(
-            lock_quit(route(Command::Escape, false, false)),
-            Route::Ignore
+            kiosk_route(route(Command::Escape, false, false)),
+            Route::OpenPowerDialog
         );
-        assert_eq!(lock_quit(route(Command::Quit, false, false)), Route::Ignore);
+        assert_eq!(
+            kiosk_route(route(Command::Quit, false, false)),
+            Route::OpenPowerDialog
+        );
     }
 
     #[test]
     fn a_kiosk_still_closes_a_dialog_and_plays() {
         assert_eq!(
-            lock_quit(route(Command::Escape, true, false)),
+            kiosk_route(route(Command::Escape, true, false)),
             Route::CloseDialog
         );
         assert_eq!(
-            lock_quit(route(Command::StartCharge, false, false)),
+            kiosk_route(route(Command::StartCharge, false, false)),
             Route::Run(Command::StartCharge)
         );
     }
