@@ -34,7 +34,20 @@ pub fn show(
     };
     let mut window_open = true;
     let mut close = false;
-    let mut power = None;
+    // A kiosk may have no visible pointer (X runs with -nocursor): the keys work too
+    let mut power = if dialog == Dialog::Power {
+        ctx.input(|i| {
+            if i.key_pressed(egui::Key::S) {
+                Some(Power::ShutDown)
+            } else if i.key_pressed(egui::Key::R) {
+                Some(Power::Restart)
+            } else {
+                None
+            }
+        })
+    } else {
+        None
+    };
     egui::Window::new(title)
         .collapsible(false)
         .resizable(false)
@@ -45,13 +58,13 @@ pub fn show(
             ui.add_space(8.0);
             if dialog == Dialog::Power {
                 ui.horizontal(|ui| {
-                    if ui.button("Shut down").clicked() {
+                    if ui.button("Shut down (S)").clicked() {
                         power = Some(Power::ShutDown);
                     }
-                    if ui.button("Restart").clicked() {
+                    if ui.button("Restart (R)").clicked() {
                         power = Some(Power::Restart);
                     }
-                    close = ui.button("Cancel").clicked();
+                    close = ui.button("Cancel (Esc)").clicked();
                 });
             } else {
                 close = ui.button("Close").clicked();
@@ -63,11 +76,39 @@ pub fn show(
     power
 }
 
-const POWER_TEXT: &str = "Turn the BowlingBox off, or restart it?\nEsc: back to the game.";
+const POWER_TEXT: &str = "Turn the BowlingBox off, or restart it?";
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One frame of the power dialog with `key` pressed; returns what it chose.
+    fn power_dialog_with_key(key: egui::Key) -> Option<Power> {
+        let ctx = egui::Context::default();
+        let mut open = Some(Dialog::Power);
+        let mut chosen = None;
+        let input = egui::RawInput {
+            events: vec![egui::Event::Key {
+                key,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            }],
+            ..Default::default()
+        };
+        let _ = ctx.run_ui(input, |ui| {
+            chosen = show(ui.ctx(), &mut open, "test", true);
+        });
+        chosen
+    }
+
+    #[test]
+    fn the_power_dialog_works_without_a_mouse() {
+        assert_eq!(power_dialog_with_key(egui::Key::S), Some(Power::ShutDown));
+        assert_eq!(power_dialog_with_key(egui::Key::R), Some(Power::Restart));
+        assert_eq!(power_dialog_with_key(egui::Key::N), None);
+    }
 
     #[test]
     fn about_names_the_version_and_the_physics() {
