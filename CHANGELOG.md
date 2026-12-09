@@ -6,6 +6,8 @@
 
 - `--kiosk` starts the game fullscreen without a window frame. Esc and Ctrl+Q ask whether to shut down
   or restart the machine instead of quitting, and the Game menu has no Quit item. It cannot be combined with `--screen` or `--capture`.
+- On Linux, a broken sound setup (no PulseAudio server and an ALSA configuration with an error) no longer
+  stops the game from starting: it runs without sound and prints a `sound disabled:` line.
 
 ### For developers
 

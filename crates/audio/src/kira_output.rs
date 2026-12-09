@@ -75,6 +75,39 @@ fn decode(id: SoundId) -> Result<StaticSoundData, String> {
     })
 }
 
+/// cpal's `default_host` panics when no host opens (on Linux: no `PulseAudio` server and a broken
+/// ALSA configuration), and kira calls it unchecked. Checking first turns the panic into silence.
+#[cfg(target_os = "linux")]
+fn check_host() -> Result<(), String> {
+    first_usable(cpal::available_hosts().into_iter().map(|id| {
+        cpal::host_from_id(id)
+            .map(|_| ())
+            .map_err(|e| format!("{id:?}: {e}"))
+    }))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn check_host() -> Result<(), String> {
+    Ok(())
+}
+
+/// `Ok` as soon as one host opens; otherwise every host's reason.
+#[cfg(target_os = "linux")]
+fn first_usable(hosts: impl IntoIterator<Item = Result<(), String>>) -> Result<(), String> {
+    let mut reasons = Vec::new();
+    for host in hosts {
+        match host {
+            Ok(()) => return Ok(()),
+            Err(reason) => reasons.push(reason),
+        }
+    }
+    if reasons.is_empty() {
+        Err("no audio host".to_owned())
+    } else {
+        Err(reasons.join("; "))
+    }
+}
+
 fn voiced(data: &StaticSoundData, voice: Voice) -> StaticSoundData {
     data.volume(gain_to_db(voice.volume.clamp(0.0, 1.0)))
         .playback_rate(clean_pitch(voice.pitch))
@@ -103,6 +136,7 @@ impl KiraOutput {
             .iter()
             .map(|&id| decode(id))
             .collect::<Result<Vec<_>, _>>()?;
+        check_host()?;
         let mut manager = AudioManager::<DefaultBackend>::new(AudioManagerSettings::default())
             .map_err(|e| e.to_string())?;
         let mut track = || {
@@ -202,6 +236,19 @@ mod tests {
         assert_eq!(clean_pan(1.0), 1.0);
         assert_eq!(clean_pan(-3.0), -1.0);
         assert_eq!(clean_pan(f32::NAN), 0.0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_host_is_usable_when_any_one_opens() {
+        let ok = || Ok(());
+        let err = |e: &str| Err(e.to_owned());
+        assert_eq!(first_usable([err("Alsa: broken config"), ok()]), Ok(()));
+        assert_eq!(
+            first_usable([err("PulseAudio: no server"), err("Alsa: broken config")]),
+            Err("PulseAudio: no server; Alsa: broken config".to_owned())
+        );
+        assert_eq!(first_usable([]), Err("no audio host".to_owned()));
     }
 
     #[test]
